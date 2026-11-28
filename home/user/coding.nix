@@ -44,7 +44,6 @@ in
 
     #text editors
     neovim
-    uemacs
 
     # General Development
     git
