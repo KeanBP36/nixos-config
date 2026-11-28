@@ -76,6 +76,7 @@
 
     # Downloads and file transfer
     qbittorrent
+    varia
     aria2
     rclone
     localsend
