@@ -105,9 +105,10 @@
     pkgs.libation
   ];
 
-  #Nvim
+  # Nvim
   home.file = {
     ".config/nvim/init.lua".source = ../../configs/nvim/init.lua;
+    ".config/nvim/lua".source = ../../configs/nvim/lua;
 
     ".config/nvim/lazy-lock.json".source = ../../configs/nvim/lazy-lock.json;
 
