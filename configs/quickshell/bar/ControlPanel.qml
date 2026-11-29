@@ -60,16 +60,16 @@ PopupWindow {
 
                 QuickButton {
                     width: (parent.width - 8) / 2
-                    icon: "󰕾"
-                    label: "Audio"
-                    onClicked: popup.page = "audio"
+                    icon: "󰤨"
+                    label: "Network"
+                    onClicked: popup.page = "network"
                 }
 
                 QuickButton {
                     width: (parent.width - 8) / 2
-                    icon: "󰤨"
-                    label: "Network"
-                    onClicked: popup.page = "network"
+                    icon: "󰂯"
+                    label: "Bluetooth"
+                    onClicked: popup.page = "bluetooth"
                 }
             }
 
@@ -79,16 +79,16 @@ PopupWindow {
 
                 QuickButton {
                     width: (parent.width - 8) / 2
-                    icon: "󰂯"
-                    label: "Bluetooth"
-                    onClicked: popup.page = "bluetooth"
+                    icon: "󰂚"
+                    label: "Notifications"
+                    onClicked: popup.page = "notifications"
                 }
 
                 QuickButton {
                     width: (parent.width - 8) / 2
-                    icon: "󰂚"
-                    label: "Notifications"
-                    onClicked: popup.page = "notifications"
+                    icon: "󰅍"
+                    label: "Clipboard"
+                    onClicked: popup.page = "clipboard"
                 }
             }
 
@@ -145,14 +145,6 @@ PopupWindow {
         }
 
         // Submenus
-        AudioPanel {
-            anchors.fill: parent
-            anchors.margins: 16
-            visible: popup.page === "audio"
-            onBackRequested: popup.page = "main"
-            foreground: root.foreground
-        }
-
         NetworkPanel {
             anchors.fill: parent
             anchors.margins: 16
@@ -171,6 +163,14 @@ PopupWindow {
             anchors.fill: parent
             anchors.margins: 16
             visible: popup.page === "notifications"
+            onBackRequested: popup.page = "main"
+        }
+
+        ClipboardPanel {
+            anchors.fill: parent
+            anchors.margins: 16
+            visible: popup.page === "clipboard"
+            foreground: root.foreground
             onBackRequested: popup.page = "main"
         }
     }
