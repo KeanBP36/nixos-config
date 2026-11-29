@@ -7,6 +7,9 @@ Rectangle {
     id: root
     MatugenPalette { id: matugen }
 
+    // Text colour (can be set by the parent)
+    property color foreground: "white"
+
     property var notif: null
     property bool showClose: false
     property string time: ""
@@ -21,7 +24,7 @@ Rectangle {
         id: theme
 
         readonly property color background: matugen.surfaceContainerHigh
-        readonly property color foreground: matugen.onSurface
+        readonly property color foreground: root.foreground
         readonly property color critical: matugen.error
         readonly property color main: matugen.primary
         readonly property string fontFamily: Qt.application.font.family
@@ -167,7 +170,7 @@ Rectangle {
 
                         anchors.centerIn: parent
                         text: actionBtn.modelData.text || actionBtn.modelData.identifier
-                        color: actionArea.pressed ? matugen.onPrimary : theme.foreground
+                        color: actionArea.pressed ? matugen.surface : theme.foreground
                         font.family: theme.fontFamily
                         font.pointSize: 10
                     }

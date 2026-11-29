@@ -6,6 +6,9 @@ Column {
     id: root
     MatugenPalette { id: matugen }
 
+    // Text colour (can be set by the parent)
+    property color foreground: "white"
+
     signal backRequested()
 
     spacing: 12
@@ -37,7 +40,7 @@ Column {
             Text {
                 anchors.centerIn: parent
                 text: "󰁍"
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 18
             }
 
@@ -52,7 +55,7 @@ Column {
 
         Text {
             text: "Network"
-            color: matugen.onSurface
+            color: root.foreground
             font.pixelSize: 18
             font.bold: true
             anchors.verticalCenter: parent.verticalCenter
@@ -99,19 +102,19 @@ Column {
                     : "transparent"
 
                 border.width: device && device.connected ? 0 : 1.5
-                border.color: Qt.darker(Qt.lighter(matugen.outline, 1.6), 1.2)
+                border.color: Qt.darker(Qt.alpha(root.foreground, 0.7), 1.2)
             }
 
             Text {
                 text: device ? device.name : "Network device"
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 13
                 font.bold: true
             }
 
             Text {
                 text: device && device.connected ? "Connected" : "Disconnected"
-                color: Qt.lighter(matugen.outline, 1.6)
+                color: Qt.alpha(root.foreground, 0.7)
                 font.pixelSize: 11
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -148,7 +151,7 @@ Column {
             Text {
                 anchors.centerIn: parent
                 text: "Disconnect"
-                color: disconnectMouse.pressed ? matugen.onPrimary : matugen.onSurface
+                color: disconnectMouse.pressed ? matugen.surface : root.foreground
                 font.pixelSize: 12
             }
 
@@ -197,7 +200,7 @@ Column {
 
             Text {
                 text: network && network.connected ? "󰤨" : "󰤯"
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 16
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -207,7 +210,7 @@ Column {
 
                 text: network ? network.name : "Unknown"
 
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 12
                 elide: Text.ElideRight
 

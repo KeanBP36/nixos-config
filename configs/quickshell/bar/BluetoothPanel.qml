@@ -6,6 +6,9 @@ Column {
     id: root
     MatugenPalette { id: matugen }
 
+    // Text colour (can be set by the parent)
+    property color foreground: "white"
+
     signal backRequested()
 
     spacing: 12
@@ -39,7 +42,7 @@ Column {
             Text {
                 anchors.centerIn: parent
                 text: "󰁍"
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 18
             }
 
@@ -54,7 +57,7 @@ Column {
 
         Text {
             text: "Bluetooth"
-            color: matugen.onSurface
+            color: root.foreground
             font.pixelSize: 18
             font.bold: true
             anchors.verticalCenter: parent.verticalCenter
@@ -80,7 +83,7 @@ Column {
                 ? (root.adapter.enabled ? "Bluetooth on" : "Bluetooth off")
                 : "No Bluetooth adapter"
 
-            color: matugen.onSurface
+            color: root.foreground
             font.pixelSize: 13
         }
 
@@ -98,7 +101,7 @@ Column {
 
             readonly property bool on: root.adapter && root.adapter.enabled
 
-            color: on ? matugen.primary : Qt.alpha(matugen.onSurface, 0.30)
+            color: on ? matugen.primary : Qt.alpha(root.foreground, 0.30)
 
             Behavior on color {
                 ColorAnimation { duration: 120 }
@@ -112,7 +115,7 @@ Column {
 
                 x: track.on ? parent.width - width - 4 : 4
 
-                color: track.on ? matugen.onPrimary : Qt.lighter(matugen.outline, 1.6)
+                color: track.on ? matugen.surface : Qt.alpha(root.foreground, 0.7)
 
                 Behavior on x {
                     NumberAnimation { duration: 120; easing.type: Easing.OutQuad }
@@ -137,7 +140,7 @@ Column {
 
     Text {
         text: "Devices"
-        color: Qt.lighter(matugen.outline, 1.6)
+        color: Qt.alpha(root.foreground, 0.7)
         font.pixelSize: 12
         font.bold: true
         leftPadding: 4
@@ -162,7 +165,7 @@ Column {
             ? "No paired devices"
             : "Bluetooth is off"
 
-        color: Qt.lighter(matugen.outline, 1.6)
+        color: Qt.alpha(root.foreground, 0.7)
         font.pixelSize: 12
         leftPadding: 4
     }
@@ -206,7 +209,7 @@ Column {
 
             Text {
                 text: "󰂯"
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 18
                 anchors.verticalCenter: parent.verticalCenter
             }
@@ -221,7 +224,7 @@ Column {
 
                     text: device ? device.name : "Unknown device"
 
-                    color: matugen.onSurface
+                    color: root.foreground
                     font.pixelSize: 12
                     elide: Text.ElideRight
                 }
@@ -234,8 +237,8 @@ Column {
                             : "Not paired"
 
                     color: device && device.connected
-                        ? matugen.onSurface
-                        : Qt.lighter(matugen.outline, 1.6)
+                        ? root.foreground
+                        : Qt.alpha(root.foreground, 0.7)
 
                     font.pixelSize: 10
                 }
@@ -266,7 +269,7 @@ Column {
                             ? "Connect"
                             : "Pair"
 
-                    color: actionMouse.pressed ? matugen.onPrimary : matugen.onSurface
+                    color: actionMouse.pressed ? matugen.surface : root.foreground
                     font.pixelSize: 10
                 }
 

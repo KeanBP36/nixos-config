@@ -51,6 +51,9 @@
 
       nixmerge = "cd /etc/nixos-config && git switch main && git merge testing && git push origin main";
 
+      # Push NixOS config and nvim config
+      # nixpush = "cd /etc/nixos-config && git switch main && git push origin main && git subtree push --prefix=configs/nvim nvim main";
+
       # Hardware / networking
       ethup = "sudo nmcli device connect enp4s0";
 

@@ -150,6 +150,7 @@ PopupWindow {
             anchors.margins: 16
             visible: popup.page === "audio"
             onBackRequested: popup.page = "main"
+            foreground: root.foreground
         }
 
         NetworkPanel {

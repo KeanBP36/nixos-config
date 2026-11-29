@@ -8,6 +8,9 @@ Column {
     id: root
     MatugenPalette { id: matugen }
 
+    // Text colour (can be set by the parent)
+    property color foreground: "white"
+
     signal backRequested()
 
     // Emitted after jumping to an app so the control panel can close.
@@ -377,7 +380,7 @@ Column {
             Text {
                 anchors.centerIn: parent
                 text: "󰁍"
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 18
             }
 
@@ -392,7 +395,7 @@ Column {
 
         Text {
             text: "Notifications"
-            color: matugen.onSurface
+            color: root.foreground
             font.pixelSize: 18
             font.bold: true
             anchors.verticalCenter: parent.verticalCenter
@@ -417,7 +420,7 @@ Column {
                     : " notifications"
             )
 
-            color: Qt.lighter(matugen.outline, 1.6)
+            color: Qt.alpha(root.foreground, 0.7)
             font.pixelSize: 12
 
             anchors.verticalCenter: parent.verticalCenter
@@ -443,7 +446,7 @@ Column {
             Text {
                 anchors.centerIn: parent
                 text: "Clear all"
-                color: clearAllMouse.pressed ? matugen.onPrimary : matugen.onSurface
+                color: clearAllMouse.pressed ? matugen.surface : root.foreground
                 font.pixelSize: 11
             }
 
@@ -516,7 +519,7 @@ Column {
 
                     text: "▾  " + row.groupKey + " (" + row.groupCount + ")"
 
-                    color: matugen.onSurface
+                    color: root.foreground
                     font.pixelSize: 12
                     font.bold: true
                 }
@@ -549,7 +552,7 @@ Column {
                     Text {
                         anchors.centerIn: parent
                         text: "Clear"
-                        color: groupClearMouse.pressed ? matugen.onPrimary : matugen.onSurface
+                        color: groupClearMouse.pressed ? matugen.surface : root.foreground
                         font.pixelSize: 10
                     }
 
@@ -637,7 +640,7 @@ Column {
 
         text: "No notifications"
 
-        color: Qt.lighter(matugen.outline, 1.6)
+        color: Qt.alpha(root.foreground, 0.7)
         font.pixelSize: 12
         leftPadding: 4
     }
@@ -706,7 +709,7 @@ Column {
 
                     text: item.title
 
-                    color: matugen.onSurface
+                    color: root.foreground
                     font.pixelSize: 13
                     font.bold: true
 
@@ -721,7 +724,7 @@ Column {
                     visible: item.text !== ""
                     text: item.text
 
-                    color: Qt.alpha(matugen.onSurface, 0.8)
+                    color: Qt.alpha(root.foreground, 0.8)
                     font.pixelSize: 11
 
                     wrapMode: Text.Wrap
@@ -735,7 +738,7 @@ Column {
                     visible: item.app !== ""
                     text: item.app
 
-                    color: Qt.lighter(matugen.outline, 1.6)
+                    color: Qt.alpha(root.foreground, 0.7)
                     font.pixelSize: 10
 
                     elide: Text.ElideRight
@@ -751,7 +754,7 @@ Column {
 
                     color: closeMouse.containsMouse
                         ? matugen.error
-                        : Qt.lighter(matugen.outline, 1.6)
+                        : Qt.alpha(root.foreground, 0.7)
 
                     font.pixelSize: 16
 
@@ -773,7 +776,7 @@ Column {
                         && (bodyText.truncated || item.expanded)
 
                     text: item.expanded ? "▴" : "▾"
-                    color: expandMouse.containsMouse ? matugen.onSurface : Qt.lighter(matugen.outline, 1.6)
+                    color: expandMouse.containsMouse ? root.foreground : Qt.alpha(root.foreground, 0.7)
                     font.pixelSize: 14
 
                     MouseArea {

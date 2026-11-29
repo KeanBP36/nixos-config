@@ -7,6 +7,9 @@ Column {
     id: root
     MatugenPalette { id: matugen }
 
+    // Set by the parent popup
+    property color foreground: "white"
+
     signal backRequested()
 
     spacing: 14
@@ -81,6 +84,7 @@ Column {
             width: 34
             height: 34
             icon: "󰁍"
+            textColor: root.foreground
             onClicked: root.backRequested()
         }
 
@@ -90,7 +94,7 @@ Column {
 
             Text {
                 text: "Audio"
-                color: matugen.onSurface
+                color: root.foreground
                 font.pixelSize: 18
                 font.bold: true
             }
@@ -100,7 +104,7 @@ Column {
                     ? (root.player.identity || "Media")
                     : "No player"
 
-                color: Qt.lighter(matugen.outline, 1.6)
+                color: Qt.alpha(root.foreground, 0.7)
                 font.pixelSize: 11
             }
         }
@@ -135,7 +139,7 @@ Column {
         Text {
             anchors.centerIn: parent
             text: "♫"
-            color: Qt.alpha(matugen.onSurface, 0.5)
+            color: Qt.alpha(root.foreground, 0.5)
             font.pixelSize: 56
             visible: !artwork.visible
         }
@@ -156,7 +160,7 @@ Column {
                 ? (root.player.trackTitle || "Nothing playing")
                 : "Nothing playing"
 
-            color: matugen.onSurface
+            color: root.foreground
             font.pixelSize: 16
             font.bold: true
 
@@ -171,7 +175,7 @@ Column {
                 ? (root.player.trackArtist || "Unknown artist")
                 : ""
 
-            color: Qt.lighter(matugen.outline, 1.6)
+            color: Qt.alpha(root.foreground, 0.7)
             font.pixelSize: 12
 
             horizontalAlignment: Text.AlignHCenter
@@ -191,6 +195,7 @@ Column {
             width: 40
             height: 40
             icon: "󰒮"
+            textColor: root.foreground
             enabled: root.player !== null && root.player.canGoPrevious
             onClicked: root.previous()
         }
@@ -201,6 +206,7 @@ Column {
             icon: root.player && root.player.isPlaying ? "󰏤" : "󰐊"
             iconSize: 20
             filled: true
+            textColor: root.foreground
             enabled: root.player !== null
             onClicked: {
                 if (root.player)
@@ -212,6 +218,7 @@ Column {
             width: 40
             height: 40
             icon: "󰒭"
+            textColor: root.foreground
             enabled: root.player !== null && root.player.canGoNext
             onClicked: root.next()
         }
@@ -229,6 +236,7 @@ Column {
             width: 36
             height: 36
             icon: "󰕿"
+            textColor: root.foreground
             onClicked: root.volumeDown()
         }
 
@@ -236,6 +244,7 @@ Column {
             width: 36
             height: 36
             icon: "󰖁"
+            textColor: root.foreground
             onClicked: root.toggleMute()
         }
 
@@ -243,6 +252,7 @@ Column {
             width: 36
             height: 36
             icon: "󰕾"
+            textColor: root.foreground
             onClicked: root.volumeUp()
         }
     }
@@ -254,6 +264,7 @@ Column {
         property string icon
         property int iconSize: 18
         property bool filled: false
+        property color textColor: "white"
 
         signal clicked()
 
@@ -276,7 +287,7 @@ Column {
         Text {
             anchors.centerIn: parent
             text: btn.icon
-            color: btn.filled ? matugen.onPrimary : matugen.onSurface
+            color: btn.filled ? matugen.surface : btn.textColor
             font.pixelSize: btn.iconSize
         }
 
