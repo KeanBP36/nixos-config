@@ -123,51 +123,11 @@
     ".config/hypr/hyprlock.conf".source = ../../configs/hyprlock/hyprlock.conf;
 
     # Quickshell
-    ".config/quickshell/bar/shell.qml" = {
-      source = ../../configs/quickshell/bar/shell.qml;
+    ".config/quickshell/bar" = {
+      source = ../../configs/quickshell/bar;
+      recursive = true;
       force = true;
     };
-
-    ".config/quickshell/bar/ControlPanel.qml" = {
-      source = ../../configs/quickshell/bar/ControlPanel.qml;
-      force = true;
-    };
-
-    ".config/quickshell/bar/AudioPanel.qml" = {
-      source = ../../configs/quickshell/bar/AudioPanel.qml;
-      force = true;
-    };
-
-    ".config/quickshell/bar/NetworkPanel.qml" = {
-      source = ../../configs/quickshell/bar/NetworkPanel.qml;
-      force = true;
-    };
-
-    ".config/quickshell/bar/BluetoothPanel.qml" = {
-      source = ../../configs/quickshell/bar/BluetoothPanel.qml;
-      force = true;
-    };
-
-    ".config/quickshell/bar/MatugenPalette.qml" = {
-      source = ../../configs/quickshell/bar/MatugenPalette.qml;
-      force = true;
-    };
-
-    ".config/quickshell/bar/NotificationPanel.qml" = {
-      source = ../../configs/quickshell/bar/NotificationPanel.qml;
-      force = true;
-    };
-
-    ".config/quickshell/bar/NotificationCard.qml" = {
-      source = ../../configs/quickshell/bar/NotificationCard.qml;
-      force = true;
-    };
-
-    ".config/quickshell/bar/MusicPanel.qml" = {
-      source = ../../configs/quickshell/bar/MusicPanel.qml;
-      force = true;
-    };
-
     # Quickshell wallpaper picker
     ".config/quickshell/wallpaper" = {
       source = ../../configs/quickshell/wallpaper;
