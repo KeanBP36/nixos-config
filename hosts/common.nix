@@ -186,6 +186,8 @@
     gcc
     wlr-randr
     trayscale
+    # Fonts
+    nerd-fonts.symbols-only
 
     quickshell
     mako

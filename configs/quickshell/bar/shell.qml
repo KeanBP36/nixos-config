@@ -94,9 +94,40 @@ Variants {
             // CLOCK
             // =========================
 
+            Rectangle { 
+                id: clockbutton
+                                
+                anchors.centerIn: parent
+
+                width: 67
+                height: 28
+                radius: width / 1
+
+                property bool hovered: false
+                property bool controlcenter: false
+
+                color: controlcenter
+        ? root.highlight
+        : hovered
+            ? Qt.alpha(root.highlight, 0.25)
+            : "transparent"
+
+                Behavior on color { ColorAnimation { duration: 120 } }
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+
+                    onEntered: clockbutton.hovered = true
+                    onExited: clockbutton.hovered = false
+                    onClicked: clockbutton.controlcenter = !clockbutton.controlcenter
+
+                }                
+
             Text {
                 id: clockText
-
+                
                 anchors.centerIn: parent
 
                 color: root.foreground
@@ -112,6 +143,7 @@ Variants {
                     onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm")
                 }
             }
+        }
 
             // =========================
             // CONTROL BUTTON
@@ -184,6 +216,21 @@ Variants {
                 onVisibleChanged: {
                     if (!visible)
                         controlButton.panelOpen = false
+                }
+            }
+
+            // =========================
+            // CONTROLCENTER
+            // =========================
+            ControlCenter {
+                id: controlcenter
+
+                anchorItem: clockbutton
+                visible: clockbutton.controlcenter
+
+                onVisibleChanged: {
+                    if (!visible)
+                        clockbutton.controlcenter = false
                 }
             }
         }
