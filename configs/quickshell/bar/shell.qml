@@ -106,26 +106,14 @@ Variants {
                 property bool hovered: false
                 property bool controlcenter: false
 
-                color: controlcenter
-        ? root.highlight
-        : hovered
-            ? Qt.alpha(root.highlight, 0.25)
-            : "transparent"
-
+                color: clockbutton.controlcenter
+                    ? root.highlight
+                    : clockbutton.hovered
+                        ? Qt.alpha(root.highlight, 0.45)
+                        : "transparent"
                 Behavior on color { ColorAnimation { duration: 120 } }
 
-                MouseArea {
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-
-                    onEntered: clockbutton.hovered = true
-                    onExited: clockbutton.hovered = false
-                    onClicked: clockbutton.controlcenter = !clockbutton.controlcenter
-
-                }                
-
-            Text {
+                Text {
                 id: clockText
                 
                 anchors.centerIn: parent
@@ -143,7 +131,20 @@ Variants {
                     onTriggered: clockText.text = Qt.formatTime(new Date(), "HH:mm")
                 }
             }
-        }
+
+
+                MouseArea {
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+
+                    onEntered: clockbutton.hovered = true
+                    onExited: clockbutton.hovered = false
+                    onClicked: clockbutton.controlcenter = !clockbutton.controlcenter
+
+                }                
+
+            }
 
             // =========================
             // CONTROL BUTTON
@@ -173,7 +174,7 @@ Variants {
 
                 Text {
                     anchors.centerIn: parent
-                    text: "󰍜"
+                    text: "  "
                     color: root.foreground
                     font.pixelSize: 18
                 }

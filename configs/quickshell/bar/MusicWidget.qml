@@ -44,7 +44,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Qt.alpha(root.foreground, 0.08)
+        color: Qt.alpha(root.foreground, 0.00)
     }
 
     Process {

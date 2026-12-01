@@ -122,6 +122,20 @@ in
     hadolint
     checkmake
     ansible-lint
+    pkgs.kdePackages.qtdeclarative
+    vale
+    # Additional Linters
+    vim-vint
+    cmake-lint
+    tflint
+    check-jsonschema
+    libxml2
+    ktlint
+    luaPackages.fennel
+    htmlhint
+    gdtoolkit_4
+    shaderc
+    typos
 
     # Additional Development Tools
     sqlfluff

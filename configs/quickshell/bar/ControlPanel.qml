@@ -11,10 +11,11 @@ PopupWindow {
     anchor.item: anchorItem
     anchor.edges: Edges.Bottom | Edges.Right
     anchor.gravity: Edges.Bottom | Edges.Right
-    anchor.margins.bottom: -10 
+    anchor.margins.right: 100
+    anchor.margins.bottom: -10
 
     implicitWidth: 340
-    implicitHeight: 500
+    implicitHeight: 400
 
     color: "transparent"
 
@@ -47,7 +48,7 @@ PopupWindow {
             visible: popup.page === "main"
 
             Text {
-                text: "Control Panel"
+                text: "Control Panel  "
                 color: root.foreground
                 font.pixelSize: 18
                 font.bold: true

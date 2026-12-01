@@ -18,6 +18,7 @@ return {
 			css = { "prettier" },
 			markdown = { "prettier" },
 			yaml = { "prettier" },
+			qml = { "qmlformat" },
 		},
 		format_on_save = { timeout_ms = 2000, lsp_format = "fallback" },
 	},

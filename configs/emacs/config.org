@@ -1,0 +1,14 @@
+#+TITLE:KeanBP36's Emacs Configs
+#+AUTHOR: Kean Pieterse (KeanBP36)
+#+DISCRIPTION: KeanBP36's Emacs Config.
+#+STARTUP: showevrything
+
+* IMPORTANT PROGRAMS TO LOAD FIRST
+
+** Package Manager
+``
+
+** Load Evil Mode
+
+** General Keybindings
+
