@@ -115,8 +115,8 @@
   virtualisation.libvirtd.enable = true;
   programs.virt-manager.enable = true;
 
-  virtualisation.virtualbox.host.enable = true;
-  users.extraGroups.vboxusers.members = [ username ];
+  # virtualisation.virtualbox.host.enable = true;
+  # users.extraGroups.vboxusers.members = [ username ];
 
   # Mullvad VPN
   services.mullvad-vpn = {
@@ -171,6 +171,7 @@
 
   environment.systemPackages = with pkgs; [
     flatpak
+    bubblewrap
     git
     gh
     podman
@@ -227,6 +228,8 @@
 
   services.udev.extraRules = ''
     KERNEL=="uinput", GROUP="uinput", MODE="0660"
+    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", TAG+="uaccess", MODE="0660"
+    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa61", TAG+="uaccess", MODE="0660"
   '';
 
   virtualisation.podman.enable = true;

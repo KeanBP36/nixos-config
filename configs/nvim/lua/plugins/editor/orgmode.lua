@@ -23,15 +23,12 @@ return {
 			},
 
 			mappings = {
-				global = {
-					org_agenda = "<leader>oa",
-					org_capture = "<leader>oc",
-				},
+				global = {},
 			},
 		})
 
 		-- Open the main notes file
-		vim.keymap.set("n", "<leader>nn", function()
+		vim.keymap.set("n", "<leader>n", function()
 			vim.cmd.edit(dir .. "/refile.org")
 		end, { desc = "Open org notes" })
 	end,

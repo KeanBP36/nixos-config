@@ -1,5 +1,13 @@
 { pkgs, inputs, ... }:
 
+let
+  unstable =
+    import (builtins.fetchTarball "https://github.com/NixOS/nixpkgs/archive/nixos-unstable.tar.gz")
+      {
+        system = pkgs.stdenv.hostPlatform.system;
+        config.allowUnfree = true;
+      };
+in
 {
   programs.gamemode.enable = true;
 
@@ -22,5 +30,6 @@
     protontricks
     winetricks
     prismlauncher
+    unstable.epic-games-launcher
   ];
 }

@@ -1,5 +1,7 @@
+{ inputs, ... }:
 {
   imports = [
+    inputs.eacnix.nixosModules.default
     ../common.nix
     ../../modules/secureboot.nix
 
@@ -18,5 +20,15 @@
     ../../modules/flatpak.nix
     ../../modules/snap.nix
     ../../modules/webapps.nix
+    ../../modules/eac-service.nix
   ];
+
+  nixpkgs.config.nvidia.acceptLicense = true;
+
+  eacnix = {
+    enable = true;
+    vendor = "bazzite";
+    nvidia.enable = true;
+    boot.addToBootOrder = true;
+  };
 }
