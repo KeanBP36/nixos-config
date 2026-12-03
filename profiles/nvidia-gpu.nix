@@ -14,7 +14,7 @@
   };
 
   hardware.nvidia = {
-    package = (unstable.linuxPackagesFor config.boot.kernelPackages.kernel).nvidiaPackages.stable;
+    package = (pkgs.linuxPackagesFor config.boot.kernelPackages.kernel).nvidiaPackages.stable;
 
     open = true;
     modesetting.enable = true;
