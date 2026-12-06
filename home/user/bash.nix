@@ -158,13 +158,9 @@
         fi
 
         for prefix in "''${nix_subtrees[@]}"; do
-          name=$(basename "$prefix")
+          name=$(echo "''${prefix#configs/}" | tr '/' '-')
           repo="$name-config"
           url="git@github.com:$nix_gh_owner/$repo.git"
-
-          if ! git remote get-url "$name" >/dev/null 2>&1; then
-            git remote add "$name" "$url"
-          fi
 
           if command -v gh >/dev/null 2>&1 && ! gh repo view "$nix_gh_owner/$repo" >/dev/null 2>&1; then
             echo "Creating $nix_gh_owner/$repo"
@@ -172,8 +168,10 @@
               || { echo "FAILED to create $repo"; continue; }
           fi
 
-          echo "Pushing $prefix -> $repo"
-          git subtree push --prefix="$prefix" "$name" main || echo "FAILED: $prefix"
+          echo "Pushing $prefix -> $url"
+          sha=$(git subtree split --prefix="$prefix") \
+            || { echo "FAILED to split $prefix"; continue; }
+          git push "$url" "$sha:refs/heads/main" || echo "FAILED: $prefix"
         done
       }
 
