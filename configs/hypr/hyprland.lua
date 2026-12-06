@@ -43,11 +43,11 @@ local matugen_ok, matugen = pcall(dofile, "/home/keanbp/.config/hypr/matugen-col
 if not matugen_ok then
 	matugen = {
 		active_border = {
-			colors = { "rgba(2e282eee", "rgba(161217ee" },
+			colors = { "rgba(2e282eee)", "rgba(161217ee)" },
 			angle = 45,
 		},
-		inactive_border = "rgba(161217aa",
-		shadow_color = 0xee161217,
+		inactive_border = "rgba(161217aa)",
+		shadow_color = "rgba(161217ee)",
 	}
 end
 
@@ -119,6 +119,8 @@ hl.config({
 		col = {
 			active_border = matugen.active_border,
 			inactive_border = matugen.inactive_border,
+			-- active_border = fffff,
+			-- inactive_border = fffff,
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps

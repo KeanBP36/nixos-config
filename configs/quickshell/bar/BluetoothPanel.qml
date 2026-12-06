@@ -4,12 +4,14 @@ import Quickshell.Bluetooth
 
 Column {
     id: root
-    MatugenPalette { id: matugen }
+    MatugenPalette {
+        id: matugen
+    }
 
     // Text colour (can be set by the parent)
     property color foreground: "white"
 
-    signal backRequested()
+    signal backRequested
 
     spacing: 12
 
@@ -29,14 +31,12 @@ Column {
             height: 34
             radius: width / 2
 
-            color: backMouse.pressed
-                ? Qt.alpha(matugen.primary, 0.65)
-                : backMouse.containsMouse
-                    ? Qt.alpha(matugen.primary, 0.48)
-                    : Qt.alpha(matugen.primary, 0.24)
+            color: backMouse.pressed ? Qt.alpha(matugen.primary, 0.65) : backMouse.containsMouse ? Qt.alpha(matugen.primary, 0.48) : Qt.alpha(matugen.primary, 0.24)
 
             Behavior on color {
-                ColorAnimation { duration: 120 }
+                ColorAnimation {
+                    duration: 120
+                }
             }
 
             Text {
@@ -79,9 +79,7 @@ Column {
             anchors.leftMargin: 18
             anchors.verticalCenter: parent.verticalCenter
 
-            text: root.adapter
-                ? (root.adapter.enabled ? "Bluetooth on" : "Bluetooth off")
-                : "No Bluetooth adapter"
+            text: root.adapter ? (root.adapter.enabled ? "Bluetooth on" : "Bluetooth off") : "No Bluetooth adapter"
 
             color: root.foreground
             font.pixelSize: 13
@@ -104,7 +102,9 @@ Column {
             color: on ? matugen.primary : Qt.alpha(root.foreground, 0.30)
 
             Behavior on color {
-                ColorAnimation { duration: 120 }
+                ColorAnimation {
+                    duration: 120
+                }
             }
 
             Rectangle {
@@ -118,7 +118,10 @@ Column {
                 color: track.on ? matugen.surface : Qt.alpha(root.foreground, 0.7)
 
                 Behavior on x {
-                    NumberAnimation { duration: 120; easing.type: Easing.OutQuad }
+                    NumberAnimation {
+                        duration: 120
+                        easing.type: Easing.OutQuad
+                    }
                 }
             }
         }
@@ -129,7 +132,7 @@ Column {
 
             onClicked: {
                 if (root.adapter)
-                    root.adapter.enabled = !root.adapter.enabled
+                    root.adapter.enabled = !root.adapter.enabled;
             }
         }
     }
@@ -147,9 +150,7 @@ Column {
     }
 
     Repeater {
-        model: root.adapter
-            ? root.adapter.devices
-            : []
+        model: root.adapter ? root.adapter.devices : []
 
         delegate: BluetoothItem {
             width: root.width
@@ -158,12 +159,9 @@ Column {
     }
 
     Text {
-        visible: root.adapter
-            && root.adapter.devices.length === 0
+        visible: root.adapter && root.adapter.devices.length === 0
 
-        text: root.adapter && root.adapter.enabled
-            ? "No paired devices"
-            : "Bluetooth is off"
+        text: root.adapter && root.adapter.enabled ? "No paired devices" : "Bluetooth is off"
 
         color: Qt.alpha(root.foreground, 0.7)
         font.pixelSize: 12
@@ -184,14 +182,12 @@ Column {
         height: 48
         radius: 14
 
-        color: connected
-            ? Qt.alpha(matugen.primary, 0.48)
-            : deviceMouse.containsMouse
-                ? Qt.alpha(matugen.primary, 0.36)
-                : Qt.alpha(matugen.primary, 0.18)
+        color: connected ? Qt.alpha(matugen.primary, 0.48) : deviceMouse.containsMouse ? Qt.alpha(matugen.primary, 0.36) : Qt.alpha(matugen.primary, 0.18)
 
         Behavior on color {
-            ColorAnimation { duration: 120 }
+            ColorAnimation {
+                duration: 120
+            }
         }
 
         MouseArea {
@@ -230,15 +226,9 @@ Column {
                 }
 
                 Text {
-                    text: device && device.connected
-                        ? "Connected"
-                        : device && device.paired
-                            ? "Paired"
-                            : "Not paired"
+                    text: device && device.connected ? "Connected" : device && device.paired ? "Paired" : "Not paired"
 
-                    color: device && device.connected
-                        ? root.foreground
-                        : Qt.alpha(root.foreground, 0.7)
+                    color: device && device.connected ? root.foreground : Qt.alpha(root.foreground, 0.7)
 
                     font.pixelSize: 10
                 }
@@ -250,24 +240,18 @@ Column {
                 radius: height / 2
                 anchors.verticalCenter: parent.verticalCenter
 
-                color: actionMouse.pressed
-                    ? matugen.primary
-                    : actionMouse.containsMouse
-                        ? Qt.alpha(matugen.primary, 0.65)
-                        : Qt.alpha(matugen.primary, 0.30)
+                color: actionMouse.pressed ? matugen.primary : actionMouse.containsMouse ? Qt.alpha(matugen.primary, 0.65) : Qt.alpha(matugen.primary, 0.30)
 
                 Behavior on color {
-                    ColorAnimation { duration: 120 }
+                    ColorAnimation {
+                        duration: 120
+                    }
                 }
 
                 Text {
                     anchors.centerIn: parent
 
-                    text: device && device.connected
-                        ? "Disconnect"
-                        : device && device.paired
-                            ? "Connect"
-                            : "Pair"
+                    text: device && device.connected ? "Disconnect" : device && device.paired ? "Connect" : "Pair"
 
                     color: actionMouse.pressed ? matugen.surface : root.foreground
                     font.pixelSize: 10
@@ -281,14 +265,13 @@ Column {
 
                     onClicked: {
                         if (!device)
-                            return
-
+                            return;
                         if (device.connected)
-                            device.disconnect()
+                            device.disconnect();
                         else if (device.paired)
-                            device.connect()
+                            device.connect();
                         else
-                            device.pair()
+                            device.pair();
                     }
                 }
             }
