@@ -123,7 +123,7 @@
       # ─────────────────────────────────────────────
 
       nix_gh_owner="KeanBP36"
-      nix_gh_visibility="--public" 
+      nix_gh_visibility="--public"
 
       nix_subtrees=(
         "configs/nvim"
@@ -133,28 +133,40 @@
         "configs/hyprlock"
       )
 
+      # Usage: nixpushall        (commit + push everything)
+      #        nixpushall -n     (dry run: show what would happen, change nothing)
       nixpushall() {
+        local dry=0
+        [ "$1" = "-n" ] && dry=1
+
         cd /etc/nixos-config || return
+
+        origin_url=$(git remote get-url origin)
+
+        # Safety checks before touching anything
+        declare -A seen
+        for prefix in "''${nix_subtrees[@]}"; do
+          [ -d "$prefix" ] || { echo "ABORT: $prefix does not exist"; return 1; }
+          name=$(echo "''${prefix#configs/}" | tr '/' '-')
+          url="git@github.com:$nix_gh_owner/$name-config.git"
+          [ "$url" = "$origin_url" ] && { echo "ABORT: $prefix maps to your main repo"; return 1; }
+          [ -n "''${seen[$name]}" ] && { echo "ABORT: $prefix and ''${seen[$name]} map to the same repo"; return 1; }
+          seen[$name]="$prefix"
+        done
+
         git status --short
-        git add .
 
-        if git diff --cached --quiet; then
-          echo "Nothing new to commit, pushing what already exists."
+        if [ "$dry" -eq 0 ]; then
+          git add .
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+          else
+            read -rp "Commit message: " msg
+            git commit -m "$msg" || return
+          fi
+          git push || return
         else
-          read -rp "Commit message: " msg
-          git commit -m "$msg" || return
-        fi
-
-        git push || return
-
-        current=$(git branch --show-current)
-        if [ "$current" != "main" ]; then
-          echo "On '$current', so skipping nested configs. Merge to main first (nixmerge)."
-          return
-        fi
-
-        if ! command -v gh >/dev/null 2>&1; then
-          echo "gh is not installed, so missing repos can't be created."
+          echo "[dry run] would commit and push to origin"
         fi
 
         for prefix in "''${nix_subtrees[@]}"; do
@@ -162,16 +174,30 @@
           repo="$name-config"
           url="git@github.com:$nix_gh_owner/$repo.git"
 
-          if command -v gh >/dev/null 2>&1 && ! gh repo view "$nix_gh_owner/$repo" >/dev/null 2>&1; then
+          echo ""
+          echo "== $prefix -> $nix_gh_owner/$repo"
+
+          sha=$(git subtree split --prefix="$prefix") \
+            || { echo "FAILED to split $prefix"; continue; }
+
+          echo "Top level of what gets pushed:"
+          git ls-tree --name-only "$sha" | head -5
+
+          if [ "$dry" -eq 1 ]; then
+            echo "[dry run] would create (if missing) and push $sha"
+            continue
+          fi
+
+          if ! gh repo view "$nix_gh_owner/$repo" >/dev/null 2>&1; then
             echo "Creating $nix_gh_owner/$repo"
             gh repo create "$nix_gh_owner/$repo" $nix_gh_visibility \
               || { echo "FAILED to create $repo"; continue; }
           fi
 
-          echo "Pushing $prefix -> $url"
-          sha=$(git subtree split --prefix="$prefix") \
-            || { echo "FAILED to split $prefix"; continue; }
-          git push "$url" "$sha:refs/heads/main" || echo "FAILED: $prefix"
+          git push "$url" "$sha:refs/heads/main" || { echo "FAILED to push $prefix"; continue; }
+
+          remote_sha=$(git ls-remote "$url" refs/heads/main | cut -f1)
+          [ "$remote_sha" = "$sha" ] && echo "OK: verified" || echo "WARNING: remote doesn't match"
         done
       }
 
