@@ -118,6 +118,66 @@
       }
 
       # ─────────────────────────────────────────────
+      # Nested configs (git subtrees)
+      # Add a folder path here. Repo name = <folder>-config
+      # ─────────────────────────────────────────────
+
+      nix_gh_owner="KeanBP36"
+      nix_gh_visibility="--public" 
+
+      nix_subtrees=(
+        "configs/nvim"
+        "configs/quickshell/bar"
+        "configs/emacs"
+        "configs/rofi"
+        "configs/hyprlock"
+      )
+
+      nixpushall() {
+        cd /etc/nixos-config || return
+        git status --short
+        git add .
+
+        if git diff --cached --quiet; then
+          echo "Nothing new to commit, pushing what already exists."
+        else
+          read -rp "Commit message: " msg
+          git commit -m "$msg" || return
+        fi
+
+        git push || return
+
+        current=$(git branch --show-current)
+        if [ "$current" != "main" ]; then
+          echo "On '$current', so skipping nested configs. Merge to main first (nixmerge)."
+          return
+        fi
+
+        if ! command -v gh >/dev/null 2>&1; then
+          echo "gh is not installed, so missing repos can't be created."
+        fi
+
+        for prefix in "''${nix_subtrees[@]}"; do
+          name=$(basename "$prefix")
+          repo="$name-config"
+          url="git@github.com:$nix_gh_owner/$repo.git"
+
+          if ! git remote get-url "$name" >/dev/null 2>&1; then
+            git remote add "$name" "$url"
+          fi
+
+          if command -v gh >/dev/null 2>&1 && ! gh repo view "$nix_gh_owner/$repo" >/dev/null 2>&1; then
+            echo "Creating $nix_gh_owner/$repo"
+            gh repo create "$nix_gh_owner/$repo" $nix_gh_visibility \
+              || { echo "FAILED to create $repo"; continue; }
+          fi
+
+          echo "Pushing $prefix -> $repo"
+          git subtree push --prefix="$prefix" "$name" main || echo "FAILED: $prefix"
+        done
+      }
+
+      # ─────────────────────────────────────────────
       # Terminal
       # ─────────────────────────────────────────────
 
