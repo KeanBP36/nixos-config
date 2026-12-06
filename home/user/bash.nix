@@ -131,6 +131,10 @@
         "configs/emacs"
         "configs/rofi"
         "configs/hyprlock"
+        "configs/ranger"
+        "configs/fastfetch"
+        "configs/zsh"
+        "configs/mango"
       )
 
       # Usage: nixpushall        (commit + push everything)
