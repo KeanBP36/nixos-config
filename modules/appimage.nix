@@ -30,6 +30,19 @@ let
           wayland
         ];
     };
+
+    heronite = {
+      version = "2.0.0";
+      url = "https://github.com/RafaelGoulartB/Heronite/releases/download/v2.0.0/Heronite-x86_64.AppImage";
+      hash = "sha256-Xv5aB1VCDAaqkGLqRnaaB18yGEnUKBVDsXmJfz1zM30=";
+      icon = true;
+      extraPkgs =
+        p: with p; [
+          vulkan-loader
+          libxkbcommon
+          wayland
+        ];
+    };
   };
 
   # ============================================================
@@ -51,14 +64,35 @@ let
       inherit (app) version;
       inherit src;
       extraPkgs = app.extraPkgs or (_: [ ]);
-      extraInstallCommands = lib.optionalString (app.desktop or false) ''
-        mkdir -p $out/share/applications $out/share/icons
-        cp ${extracted}/*.desktop $out/share/applications/
-        cp -r ${extracted}/usr/share/icons/. $out/share/icons/
-      '';
+      extraInstallCommands =
+        lib.optionalString (app.desktop or false) ''
+          mkdir -p $out/share/applications $out/share/icons
+          cp ${extracted}/*.desktop $out/share/applications/
+          cp -r ${extracted}/usr/share/icons/. $out/share/icons/
+        ''
+        + lib.optionalString (app.icon or false) ''
+          mkdir -p $out/share/pixmaps
+          icon=$(find -L ${extracted} -type f \( -name '*.png' -o -name '*.svg' \) | sort | tail -n1)
+          if [ -n "$icon" ]; then
+            cp "$icon" "$out/share/pixmaps/${name}.''${icon##*.}"
+          fi
+        '';
     }
   ) appimages;
+
+  # ============================================================
+  # Desktop entries (for AppImages without a bundled .desktop file)
+  # ============================================================
+
+  heroniteDesktop = pkgs.makeDesktopItem {
+    name = "heronite";
+    desktopName = "Heronite";
+    comment = "Game launcher";
+    exec = "heronite";
+    icon = "heronite";
+    categories = [ "Game" ];
+  };
 in
 {
-  home.packages = appimagePackages;
+  home.packages = appimagePackages ++ [ heroniteDesktop ];
 }

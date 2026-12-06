@@ -30,6 +30,7 @@ in
     protontricks
     winetricks
     prismlauncher
+    itch
     unstable.epic-games-launcher
   ];
 }
