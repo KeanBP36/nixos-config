@@ -75,7 +75,8 @@
         com.oppzippy.OpenSCQ30 \
         it.mijorus.gearlever \
         net.lutris.Lutris \
-        io.github.aedev.flow.desktop
+        io.github.aedev.flow.desktop \
+        io.missioncenter.MissionCenter
       do
         install_app "$app"
       done

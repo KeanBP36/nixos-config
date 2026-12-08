@@ -17,19 +17,19 @@ let
       hash = "sha256-jIJUUfo4xuz5bHhka4ZQIZ1IVLPDXyScgGzqeyVTvSU=";
     };
 
-    horizon-launcher = {
-      version = "0.2.58";
-      url = "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.58/horizon-launcher-linux-x86_64.AppImage";
-      hash = "sha256-DUBAsIt3JAz9ypUQeLkpUNAHqRNUxau1tvHpk5qjoBE=";
-      desktop = true;
-      extraPkgs =
-        p: with p; [
-          jdk25
-          vulkan-loader
-          libxkbcommon
-          wayland
-        ];
-    };
+    # horizon-launcher = {
+    #   version = "0.2.58";
+    #   url = "https://github.com/horizon-rust/horizon/releases/download/launcher%400.2.58/horizon-launcher-linux-x86_64.AppImage";
+    #   hash = "sha256-DUBAsIt3JAz9ypUQeLkpUNAHqRNUxau1tvHpk5qjoBE=";
+    #   desktop = true;
+    #   extraPkgs =
+    #     p: with p; [
+    #       jdk25
+    #       vulkan-loader
+    #       libxkbcommon
+    #       wayland
+    #     ];
+    # };
 
     heronite = {
       version = "2.0.0";

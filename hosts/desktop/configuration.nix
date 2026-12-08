@@ -16,6 +16,8 @@
     ../../profiles/documents.nix
     #    ../../profiles/engineering.nix
     #    ../../profiles/photo.nix
+    ../../profiles/game-dev.nix
+    ../../profiles/btop.nix
 
     ../../modules/flatpak.nix
     ../../modules/snap.nix

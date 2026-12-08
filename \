@@ -1,0 +1,76 @@
+# ==========================================
+# HARDWARE MONITOR
+# ==========================================
+
+# APPEARANCE
+color_theme = "matugen"
+theme_background = false
+truecolor = true
+rounded_corners = true
+graph_symbol = "braille"
+
+# LAYOUT
+shown_boxes = "cpu mem net disk proc"
+update_ms = 1500
+cpu_bottom = false
+mem_below_net = false
+
+# CPU
+show_uptime = true
+show_cpu_watts = true
+show_cpu_freq = true
+freq_mode = "range"
+
+check_temp = true
+cpu_sensor = "Auto"
+show_coretemp = true
+cpu_single_graph = false
+cpu_invert_lower = true
+cpu_graph_upper = "total"
+cpu_graph_lower = "Auto"
+
+# COMPACT GPU INFO
+show_gpu_info = "off"
+
+# MEMORY
+mem_graphs = true
+show_swap = true
+swap_disk = true
+zfs_arc_cached = false
+
+# STORAGE
+show_disks = true
+only_physical = true
+use_fstab = true
+disks_filter = ""
+show_io_stat = true
+io_graph_combined = false
+disk_free_priv = false
+
+# NETWORK
+net_auto = true
+net_sync = true
+net_iface = ""
+
+# PROCESSES
+proc_tree = true
+proc_sorting = "cpu lazy"
+proc_reversed = false
+proc_colors = true
+proc_gradient = true
+proc_per_core = false
+proc_mem_bytes = true
+proc_cpu_graphs = false
+proc_info_smaps = false
+proc_left = false
+proc_filter_kernel = true
+proc_follow_detailed = true
+proc_aggregate = false
+
+# TEMPERATURE
+temp_scale = "celsius"
+
+# MISC
+clock_format = "%H:%M:%S"
+background_update = true
+log_level = "WARNING"

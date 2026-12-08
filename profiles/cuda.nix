@@ -2,7 +2,8 @@
 
 {
   nixpkgs.config.allowUnfreePredicate =
-    pkg: builtins.elem (pkgs.lib.getName pkg) [
+    pkg:
+    builtins.elem (pkgs.lib.getName pkg) [
       "cuda_nvcc"
       "cuda_cudart"
     ];

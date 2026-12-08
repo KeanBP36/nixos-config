@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  unstable,
   ...
 }:
 
@@ -14,20 +13,12 @@
   };
 
   hardware.nvidia = {
-    package = (pkgs.linuxPackagesFor config.boot.kernelPackages.kernel).nvidiaPackages.stable;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
 
     open = true;
     modesetting.enable = true;
     nvidiaSettings = true;
 
-    # For suspend/resume reliability, not FPS
     powerManagement.enable = true;
   };
-
-  programs.gamemode.enable = true;
-
-  environment.systemPackages = [ pkgs.mangohud ];
-
-  # Read by GE-Proton; upgrades DLSS in supported games
-  environment.sessionVariables.PROTON_DLSS_UPGRADE = "1";
 }

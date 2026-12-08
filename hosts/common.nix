@@ -17,7 +17,10 @@
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernelModules = [ "kvm-amd" ];
+  boot.kernelModules = [
+    "kvm-amd"
+    "nct6775"
+  ];
 
   nix.settings.experimental-features = [
     "nix-command"
@@ -40,6 +43,18 @@
 
   # Allow your user account to run snapper commands without password prompts (via polkit)
   security.polkit.enable = true;
+  # KDE Polkit authentication agent for Mango WM
+  systemd.user.services.polkit-kde-agent = {
+    description = "KDE Polkit Authentication Agent";
+    wantedBy = [ "graphical-session.target" ];
+
+    serviceConfig = {
+      Type = "simple";
+      ExecStart = "${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
 
   hardware.bluetooth = {
     enable = true;
@@ -189,6 +204,11 @@
     trayscale
     # Fonts
     nerd-fonts.symbols-only
+    ncdu
+    czkawka
+    phoronix-test-suite
+    hardinfo2
+    geekbench_6
 
     quickshell
     mako
@@ -214,13 +234,20 @@
     btrfs-progs
     snapper
     snapper-gui
-    polkit_gnome
+    kdePackages.polkit-kde-agent-1
     wezterm
 
     unstable.mullvad-vpn
   ];
 
+  services.snapper = {
+    snapshotRootOnBoot = false;
+    cleanupInterval = "1d";
+  };
+
   programs.bash.enable = true;
+
+  services.lact.enable = true;
 
   system.stateVersion = "26.05";
 
@@ -234,9 +261,13 @@
 
   virtualisation.podman.enable = true;
 
-  virtualisation.containers.registries.search = [
-    "docker.io"
-  ];
+  virtualisation.containers.registries.settings = {
+    registries = {
+      search = [
+        "docker.io"
+      ];
+    };
+  };
 
   # Nix garbage collection
   nix.gc = {
@@ -252,11 +283,11 @@
   };
 
   # Journal cleanup
-  services.journald.extraConfig = ''
-    SystemMaxUse=200M
-    SystemKeepFree=500M
-    MaxRetentionSec=3day
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "200M";
+    SystemKeepFree = "500M";
+    MaxRetentionSec = "3day";
+  };
 
   # Remove unused Flatpak runtimes
   systemd.services.flatpak-cleanup = {
