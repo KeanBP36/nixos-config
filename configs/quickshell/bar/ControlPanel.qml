@@ -3,7 +3,9 @@ import Quickshell
 
 PopupWindow {
     id: popup
-    MatugenPalette { id: matugen }
+    MatugenPalette {
+        id: matugen
+    }
 
     property Item anchorItem
     property string page: "main"
@@ -31,9 +33,9 @@ PopupWindow {
         anchors.fill: parent
 
         color: Qt.alpha(matugen.surface, 0.70)
-        radius: 16
+        radius: 0
 
-        border.width: 1
+        border.width: 2
         border.color: Qt.alpha(matugen.outlineVariant, 0.12)
 
         // =================================
@@ -93,7 +95,10 @@ PopupWindow {
                 }
             }
 
-            Item { width: 1; height: 8 }
+            Item {
+                width: 1
+                height: 8
+            }
 
             Row {
                 width: parent.width
@@ -129,11 +134,7 @@ PopupWindow {
                     width: (parent.width - 8) / 2
                     icon: "󰍃"
                     label: "Logout"
-                    onClicked: Quickshell.execDetached([
-                        "loginctl",
-                        "terminate-user",
-                        "keanbp"
-                    ])
+                    onClicked: Quickshell.execDetached(["loginctl", "terminate-user", "keanbp"])
                 }
             }
 
@@ -176,26 +177,24 @@ PopupWindow {
         }
     }
 
-    // Reusable pill button
+    // Reusable button
     component QuickButton: Rectangle {
         id: button
 
         property string icon
         property string label
 
-        signal clicked()
+        signal clicked
 
         height: 46
-        radius: height / 2
+        radius: 0
 
-        color: mouse.pressed
-            ? matugen.primary
-            : mouse.containsMouse
-                ? Qt.alpha(matugen.primary, 0.75)
-                : Qt.alpha(matugen.primary, 0.20)
+        color: mouse.pressed ? matugen.primary : mouse.containsMouse ? Qt.alpha(matugen.primary, 0.75) : Qt.alpha(matugen.primary, 0.20)
 
         Behavior on color {
-            ColorAnimation { duration: 120 }
+            ColorAnimation {
+                duration: 120
+            }
         }
 
         Row {

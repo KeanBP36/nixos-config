@@ -33,7 +33,7 @@ window {
     width: 600px;
     border: 1px;
     border-color: @border-gray;
-    border-radius: 16px;
+    border-radius: 0px;
     padding: 20px;
 }
 
@@ -65,7 +65,7 @@ listview {
 
 element {
     padding: 8px;
-    border-radius: 18px;
+    border-radius: 0px;
     text-color: @fg;
 }
 

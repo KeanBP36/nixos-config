@@ -76,7 +76,8 @@
         it.mijorus.gearlever \
         net.lutris.Lutris \
         io.github.aedev.flow.desktop \
-        io.missioncenter.MissionCenter
+        io.missioncenter.MissionCenter \
+        com.discordapp.Discord
       do
         install_app "$app"
       done

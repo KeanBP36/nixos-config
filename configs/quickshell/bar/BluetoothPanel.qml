@@ -29,7 +29,7 @@ Column {
         Rectangle {
             width: 34
             height: 34
-            radius: width / 2
+            radius: 0
 
             color: backMouse.pressed ? Qt.alpha(matugen.primary, 0.65) : backMouse.containsMouse ? Qt.alpha(matugen.primary, 0.48) : Qt.alpha(matugen.primary, 0.24)
 
@@ -71,7 +71,7 @@ Column {
     Rectangle {
         width: parent.width
         height: 46
-        radius: height / 2
+        radius: 0
         color: Qt.alpha(matugen.primary, 0.24)
 
         Text {
@@ -180,7 +180,7 @@ Column {
         readonly property bool connected: device && device.connected
 
         height: 48
-        radius: 14
+        radius: 0
 
         color: connected ? Qt.alpha(matugen.primary, 0.48) : deviceMouse.containsMouse ? Qt.alpha(matugen.primary, 0.36) : Qt.alpha(matugen.primary, 0.18)
 

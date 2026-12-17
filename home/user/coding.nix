@@ -39,8 +39,8 @@ in
 
     # (vscodium.fhsWithPackages editorFhsPackages)
     # (unstable.vscode.fhsWithPackages editorFhsPackages)
-    (lib.lowPrio vscodium)
-    unstable.vscode
+    # (lib.lowPrio vscodium)
+    # unstable.vscode
 
     #text editors
     neovim

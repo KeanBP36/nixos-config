@@ -8,19 +8,15 @@
 }:
 
 {
-  boot.loader.systemd-boot = {
-    enable = true;
-    configurationLimit = 5;
-    sortKey = "nixos";
-  };
+  # ==========================================
+  # SYSTEM
+  # ==========================================
 
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  system.stateVersion = "26.05";
 
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernelModules = [
-    "kvm-amd"
-    "nct6775"
-  ];
+  time.timeZone = "Africa/Johannesburg";
+
+  i18n.defaultLocale = "en_ZA.UTF-8";
 
   nix.settings.experimental-features = [
     "nix-command"
@@ -29,85 +25,139 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  networking.networkmanager.enable = true;
-  networking.nameservers = [
-    "1.1.1.1"
-  ];
+  # ==========================================
+  # BOOTLOADER & KERNEL
+  # ==========================================
 
-  networking.firewall = {
-    allowedTCPPorts = [ 53317 ];
-    allowedUDPPorts = [ 53317 ];
+  boot.loader = {
+    systemd-boot = {
+      enable = true;
+      graceful = true;
+      configurationLimit = 10;
+    };
+
+    efi.canTouchEfiVariables = true;
   };
 
-  networking.interfaces.enp3s0.wakeOnLan.enable = true;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # Allow your user account to run snapper commands without password prompts (via polkit)
-  security.polkit.enable = true;
-  # KDE Polkit authentication agent for Mango WM
-  systemd.user.services.polkit-kde-agent = {
-    description = "KDE Polkit Authentication Agent";
-    wantedBy = [ "graphical-session.target" ];
+  boot.extraModulePackages = with config.boot.kernelPackages; [
+    zenpower
+  ];
 
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1";
-      Restart = "on-failure";
-      RestartSec = 3;
+  boot.kernelModules = [
+    "kvm-amd"
+    "nct6775"
+    "zenpower"
+  ];
+
+  boot.blacklistedKernelModules = [
+    "k10temp"
+  ];
+
+  # ==========================================
+  # NETWORKING
+  # ==========================================
+
+  networking = {
+    networkmanager.enable = true;
+
+    nameservers = [
+      "1.1.1.1"
+    ];
+
+    interfaces.enp3s0.wakeOnLan.enable = true;
+
+    firewall = {
+      allowedTCPPorts = [ 53317 ];
+      allowedUDPPorts = [ 53317 ];
     };
   };
 
-  hardware.bluetooth = {
-    enable = true;
-    powerOnBoot = true;
+  # ==========================================
+  # USERS & PERMISSIONS
+  # ==========================================
+
+  users.users.${username} = {
+    isNormalUser = true;
+
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "uinput"
+      "input"
+      "libvirtd"
+    ];
   };
 
-  hardware.graphics = {
+  users.groups.uinput = { };
+
+  security.polkit.enable = true;
+
+  security.rtkit.enable = true;
+
+  programs.ssh.startAgent = true;
+
+  programs.zsh.enable = true;
+  programs.bash.enable = true;
+
+  # ==========================================
+  # DISPLAY MANAGER & DESKTOP ENVIRONMENTS
+  # ==========================================
+
+  # greetd + tuigreet
+  services.greetd = {
     enable = true;
-    enable32Bit = true;
+
+    settings.default_session = {
+      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-user-session";
+      user = "greeter";
+    };
   };
 
-  services.blueman.enable = true;
+  # MangoWC
+  programs.mango = {
+    enable = true;
+    addLoginEntry = true;
+  };
 
-  time.timeZone = "Africa/Johannesburg";
-  i18n.defaultLocale = "en_ZA.UTF-8";
+  # Hyprland
+  programs.hyprland = {
+    enable = true;
+    xwayland.enable = true;
+  };
 
   services.xserver.xkb = {
     layout = "za";
     variant = "";
   };
 
-  programs.hyprland = {
+  # ==========================================
+  # GRAPHICS & HARDWARE
+  # ==========================================
+
+  hardware.graphics = {
     enable = true;
-    xwayland.enable = true;
+    enable32Bit = true;
   };
 
-  programs.mango = {
-    enable = true;
-    addLoginEntry = true;
-  };
+  services.lact.enable = true;
 
-  security.pam.services.hyprlock = { };
+  services.hardware.openrgb.enable = true;
 
-  programs.zsh.enable = true;
-  # users.defaultUserShell = pkgs.zsh;
+  services.udev.extraRules = ''
+    KERNEL=="uinput", GROUP="uinput", MODE="0660"
 
-  services.greetd = {
-    enable = true;
+    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", TAG+="uaccess", MODE="0660"
 
-    settings.default_session = {
-      command = ''
-        ${pkgs.tuigreet}/bin/tuigreet \
-          --time \
-          --remember \
-          --remember-user-session
-      '';
+    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa61", TAG+="uaccess", MODE="0660"
+  '';
 
-      user = "greeter";
-    };
-  };
+  # ==========================================
+  # AUDIO
+  # ==========================================
+
   services.pulseaudio.enable = false;
-
-  security.rtkit.enable = true;
 
   services.pipewire = {
     enable = true;
@@ -120,34 +170,43 @@
     pulse.enable = true;
   };
 
-  environment.variables = {
-    EDITOR = "nvim";
-    SUDO_EDITOR = "nvim";
-    QML_IMPORT_PATH = "${pkgs.qt6.qt5compat}/lib/qt-6/qml";
-  };
+  # ==========================================
+  # BLUETOOTH
+  # ==========================================
 
-  # Virtualization: QEMU/KVM and libvirt
-  virtualisation.libvirtd.enable = true;
-  programs.virt-manager.enable = true;
-
-  # virtualisation.virtualbox.host.enable = true;
-  # users.extraGroups.vboxusers.members = [ username ];
-
-  # Mullvad VPN
-  services.mullvad-vpn = {
+  hardware.bluetooth = {
     enable = true;
-    package = unstable.mullvad;
-  };
-  services.tailscale = {
-    enable = true;
+    powerOnBoot = true;
   };
 
-  programs.appimage = {
-    enable = true;
-    binfmt = true;
+  services.blueman.enable = true;
+
+  # ==========================================
+  # POLKIT & AUTHENTICATION
+  # ==========================================
+
+  # KDE Polkit authentication agent
+  systemd.user.services.polkit-kde-agent = {
+    description = "KDE Polkit Authentication Agent";
+
+    wantedBy = [ "graphical-session.target" ];
+
+    serviceConfig = {
+      Type = "simple";
+
+      ExecStart = "${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1";
+
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
   };
 
-  # KDE Wallet for Secret Service
+  security.pam.services.hyprlock = { };
+
+  # ==========================================
+  # KDE WALLET
+  # ==========================================
+
   services.gnome.gnome-keyring.enable = lib.mkForce false;
 
   services.dbus.packages = [
@@ -163,103 +222,41 @@
     forceRun = true;
   };
 
-  programs.ssh.startAgent = true;
+  # ==========================================
+  # DESKTOP SERVICES
+  # ==========================================
 
   programs.kdeconnect.enable = true;
 
-  services.vice.enable = true;
-  services.hardware.openrgb.enable = true;
   services.udisks2.enable = true;
+
   services.printing.enable = true;
 
-  users.users.${username} = {
-    isNormalUser = true;
+  services.vice.enable = true;
 
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-      "uinput"
-      "input"
-      "libvirtd"
-    ];
+  # ==========================================
+  # MULTIMEDIA & DESKTOP ENVIRONMENT
+  # ==========================================
+
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
   };
 
-  environment.systemPackages = with pkgs; [
-    flatpak
-    bubblewrap
-    git
-    gh
-    podman
-    docker
-    unzip
-    _7zz
-    zip
-    wget
-    tree
-    btop
-    nvtopPackages.full
-    mpvpaper
-    gcc
-    wlr-randr
-    trayscale
-    # Fonts
-    nerd-fonts.symbols-only
-    ncdu
-    czkawka
-    phoronix-test-suite
-    hardinfo2
-    geekbench_6
+  # ==========================================
+  # VIRTUALISATION
+  # ==========================================
 
-    quickshell
-    mako
-    hyprlock
-    hypridle
-    bibata-cursors
-    wl-clipboard
-    grim
-    slurp
-    libnotify
-    rofi
-    pavucontrol
-    networkmanagerapplet
-    parted
-    ntfs3g
-    kdePackages.kwallet
-    kdePackages.kwalletmanager
-    awww
-    qt6.qt5compat
-    mutagen
+  virtualisation = {
+    libvirtd.enable = true;
 
-    btrfs-assistant
-    btrfs-progs
-    snapper
-    snapper-gui
-    kdePackages.polkit-kde-agent-1
-    wezterm
-
-    unstable.mullvad-vpn
-  ];
-
-  services.snapper = {
-    snapshotRootOnBoot = false;
-    cleanupInterval = "1d";
+    podman.enable = true;
   };
 
-  programs.bash.enable = true;
+  programs.virt-manager.enable = true;
 
-  services.lact.enable = true;
-
-  system.stateVersion = "26.05";
-
-  users.groups.uinput = { };
-
-  services.udev.extraRules = ''
-    KERNEL=="uinput", GROUP="uinput", MODE="0660"
-    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa60", TAG+="uaccess", MODE="0660"
-    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", ATTRS{idProduct}=="fa61", TAG+="uaccess", MODE="0660"
-  '';
-
-  virtualisation.podman.enable = true;
+  # virtualisation.virtualbox.host.enable = true;
+  # users.extraGroups.vboxusers.members = [ username ];
 
   virtualisation.containers.registries.settings = {
     registries = {
@@ -268,6 +265,127 @@
       ];
     };
   };
+
+  # ==========================================
+  # VPN & REMOTE ACCESS
+  # ==========================================
+
+  services.mullvad-vpn = {
+    enable = true;
+    package = unstable.mullvad;
+  };
+
+  services.tailscale.enable = true;
+
+  # ==========================================
+  # SNAPSHOTS & FILESYSTEM
+  # ==========================================
+
+  services.snapper = {
+    snapshotRootOnBoot = false;
+    cleanupInterval = "1d";
+  };
+
+  # ==========================================
+  # ENVIRONMENT VARIABLES
+  # ==========================================
+
+  environment.variables = {
+    EDITOR = "nvim";
+    SUDO_EDITOR = "nvim";
+
+    QML_IMPORT_PATH = "${pkgs.qt6.qt5compat}/lib/qt-6/qml";
+  };
+
+  # ==========================================
+  # SYSTEM PACKAGES
+  # ==========================================
+
+  environment.systemPackages = with pkgs; [
+    # General utilities
+    git
+    gh
+    wget
+    tree
+    unzip
+    _7zz
+    zip
+    ncdu
+    btop
+    neovim
+    zinit
+    liquidctl
+
+    # Development
+    gcc
+    wireguard-tools
+
+    # System monitoring & benchmarking
+    nvtopPackages.full
+    phoronix-test-suite
+    stress-ng
+    hardinfo2
+    zenmonitor
+    lm_sensors
+
+    # Desktop applications
+    quickshell
+    mpvpaper
+    czkawka
+    trayscale
+    mutagen
+
+    # Wayland utilities
+    wlr-randr
+    wl-clipboard
+    grim
+    slurp
+    mako
+    rofi
+    awww
+
+    # Lock screen & idle
+    hyprlock
+    hypridle
+
+    # Audio
+    pavucontrol
+
+    # Networking
+    networkmanagerapplet
+
+    # Filesystem & disks
+    parted
+    ntfs3g
+    btrfs-progs
+    snapper
+    btrfs-assistant
+    snapper-gui
+
+    # KDE utilities
+    kdePackages.kwallet
+    kdePackages.kwalletmanager
+    kdePackages.polkit-kde-agent-1
+
+    # Qt
+    qt6.qt5compat
+
+    # Input & appearance
+    bibata-cursors
+    nerd-fonts.symbols-only
+
+    # Containers
+    flatpak
+    bubblewrap
+    podman
+    docker
+  ];
+
+  programs.coolercontrol.enable = true;
+
+  # ==========================================
+  # AUTOMATIC MAINTENANCE
+  # ==========================================
 
   # Nix garbage collection
   nix.gc = {
@@ -289,17 +407,23 @@
     MaxRetentionSec = "3day";
   };
 
-  # Remove unused Flatpak runtimes
+  # ==========================================
+  # FLATPAK CLEANUP
+  # ==========================================
+
   systemd.services.flatpak-cleanup = {
     description = "Remove unused Flatpak runtimes";
+
     serviceConfig = {
       Type = "oneshot";
+
       ExecStart = "${pkgs.flatpak}/bin/flatpak uninstall --system --unused --noninteractive";
     };
   };
 
   systemd.timers.flatpak-cleanup = {
     wantedBy = [ "timers.target" ];
+
     timerConfig = {
       OnCalendar = "*-*-1,4,7,10,13,16,19,22,25,28,31 04:00:00";
       Persistent = true;

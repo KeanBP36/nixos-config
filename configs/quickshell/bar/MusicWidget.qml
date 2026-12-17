@@ -18,24 +18,23 @@ Item {
 
     // ---- Player selection ----
     // Prefer whatever is playing; when paused, stay on the last one that played
-    readonly property var playingPlayer:
-        Mpris.players.values.find(p => p.isPlaying) ?? null
+    readonly property var playingPlayer: Mpris.players.values.find(p => p.isPlaying) ?? null
     property var lastPlayer: null
-    onPlayingPlayerChanged: if (playingPlayer) lastPlayer = playingPlayer
+    onPlayingPlayerChanged: if (playingPlayer)
+        lastPlayer = playingPlayer
 
     readonly property var player: {
-        const all = Mpris.players.values
-        if (playingPlayer) return playingPlayer
-        if (lastPlayer && all.indexOf(lastPlayer) !== -1) return lastPlayer
-        return all.length > 0 ? all[0] : null
+        const all = Mpris.players.values;
+        if (playingPlayer)
+            return playingPlayer;
+        if (lastPlayer && all.indexOf(lastPlayer) !== -1)
+            return lastPlayer;
+        return all.length > 0 ? all[0] : null;
     }
 
     readonly property bool hasPlayer: player !== null
     readonly property bool isPlaying: player?.isPlaying ?? false
-    readonly property real progressPercent:
-        player && player.positionSupported && player.lengthSupported && player.length > 0
-            ? Math.max(0, Math.min(1, player.position / player.length))
-            : 0
+    readonly property real progressPercent: player && player.positionSupported && player.lengthSupported && player.length > 0 ? Math.max(0, Math.min(1, player.position / player.length)) : 0
 
     implicitWidth: contentRow.implicitWidth + 20
     implicitHeight: 32
@@ -50,18 +49,7 @@ Item {
     Process {
         id: cava
 
-        command: [
-            "bash",
-            "-c",
-            "printf '%s\\n' " +
-            "'[general]' 'framerate = 30' 'bars = 8' 'autosens = 1' 'sensitivity = 100' " +
-            "'[input]' 'method = pulse' 'source = auto' " +
-            "'[output]' 'method = raw' 'channels = mono' 'data_format = ascii' " +
-            "'ascii_max_range = 100' 'bar_delimiter = 59' 'frame_delimiter = 10' " +
-            "'[smoothing]' 'monstercat = 1' 'waves = 0' 'gravity = 100' " +
-            "'integral = 70' 'ignore = 0' " +
-            "| cava -p /dev/stdin"
-        ]
+        command: ["bash", "-c", "printf '%s\\n' " + "'[general]' 'framerate = 30' 'bars = 8' 'autosens = 1' 'sensitivity = 100' " + "'[input]' 'method = pulse' 'source = auto' " + "'[output]' 'method = raw' 'channels = mono' 'data_format = ascii' " + "'ascii_max_range = 100' 'bar_delimiter = 59' 'frame_delimiter = 10' " + "'[smoothing]' 'monstercat = 1' 'waves = 0' 'gravity = 100' " + "'integral = 70' 'ignore = 0' " + "| cava -p /dev/stdin"]
 
         running: true
 
@@ -69,13 +57,11 @@ Item {
             splitMarker: "\n"
 
             onRead: data => {
-                const values = data.trim().split(";")
+                const values = data.trim().split(";");
 
                 if (values.length < 8)
-                    return
-
-                root.levels = values.slice(0, 8).map(
-                    v => Math.max(0, Math.min(1, (parseFloat(v) || 0) / 100)))
+                    return;
+                root.levels = values.slice(0, 8).map(v => Math.max(0, Math.min(1, (parseFloat(v) || 0) / 100)));
             }
         }
 
@@ -98,7 +84,7 @@ Item {
         id: btn
 
         property string icon
-        signal clicked()
+        signal clicked
 
         Layout.preferredWidth: 20
         Layout.preferredHeight: 20
@@ -107,8 +93,16 @@ Item {
         opacity: enabled ? 1.0 : 0.35
         scale: area.pressed ? 0.9 : 1.0
 
-        Behavior on color { ColorAnimation { duration: 100 } }
-        Behavior on scale { NumberAnimation { duration: 80 } }
+        Behavior on color {
+            ColorAnimation {
+                duration: 100
+            }
+        }
+        Behavior on scale {
+            NumberAnimation {
+                duration: 80
+            }
+        }
 
         Text {
             anchors.centerIn: parent
@@ -147,15 +141,22 @@ Item {
 
                     anchors.verticalCenter: parent.verticalCenter
                     width: 3
-                    radius: 1.5
+                    radius: 0
                     height: audioLevel > 0.01 ? 3 + audioLevel * 19 : 3
                     color: root.accent
                     opacity: audioLevel > 0.01 ? 1.0 : 0.4
 
                     Behavior on height {
-                        NumberAnimation { duration: 45; easing.type: Easing.OutQuad }
+                        NumberAnimation {
+                            duration: 45
+                            easing.type: Easing.OutQuad
+                        }
                     }
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: 120
+                        }
+                    }
                 }
             }
         }
@@ -191,10 +192,10 @@ Item {
                 readonly property bool needsScroll: implicitWidth > titleBox.width
 
                 function reset() {
-                    marquee.stop()
-                    x = needsScroll ? 0 : (titleBox.width - implicitWidth) / 2
+                    marquee.stop();
+                    x = needsScroll ? 0 : (titleBox.width - implicitWidth) / 2;
                     if (needsScroll && root.isPlaying)
-                        marquee.start()
+                        marquee.start();
                 }
 
                 // callLater lets the new text width settle first
@@ -204,22 +205,34 @@ Item {
 
                 Connections {
                     target: root
-                    function onIsPlayingChanged() { Qt.callLater(titleText.reset) }
+                    function onIsPlayingChanged() {
+                        Qt.callLater(titleText.reset);
+                    }
                 }
 
                 SequentialAnimation {
                     id: marquee
                     loops: Animation.Infinite
 
-                    PropertyAction { target: titleText; property: "x"; value: 0 }
-                    PauseAnimation { duration: 2000 }
+                    PropertyAction {
+                        target: titleText
+                        property: "x"
+                        value: 0
+                    }
+                    PauseAnimation {
+                        duration: 2000
+                    }
                     NumberAnimation {
                         target: titleText
                         property: "x"
                         to: -titleText.implicitWidth
                         duration: titleText.implicitWidth * 30
                     }
-                    PropertyAction { target: titleText; property: "x"; value: titleBox.width }
+                    PropertyAction {
+                        target: titleText
+                        property: "x"
+                        value: titleBox.width
+                    }
                     NumberAnimation {
                         target: titleText
                         property: "x"
@@ -250,13 +263,17 @@ Item {
             }
 
             Rectangle {
-                Layout.preferredWidth: 24
-                Layout.preferredHeight: 24
+                Layout.preferredWidth: 20
+                Layout.preferredHeight: 20
                 radius: 12
                 color: playArea.containsMouse ? Qt.lighter(root.accent, 1.08) : root.accent
                 scale: playArea.pressed ? 0.85 : (playArea.containsMouse ? 1.05 : 1.0)
 
-                Behavior on scale { NumberAnimation { duration: 80 } }
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: 80
+                    }
+                }
 
                 Text {
                     anchors.centerIn: parent
@@ -272,7 +289,7 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
                         if (root.player?.canTogglePlaying)
-                            root.player.togglePlaying()
+                            root.player.togglePlaying();
                     }
                 }
             }
@@ -289,18 +306,21 @@ Item {
             visible: root.hasPlayer
             Layout.preferredWidth: 35
             Layout.preferredHeight: 4
-            radius: 2
+            radius: 0
             color: Qt.alpha(root.foreground, 0.12)
 
             Rectangle {
                 height: parent.height
                 width: parent.width * root.progressPercent
-                radius: 2
+                radius: 0
                 color: root.accent
 
-                Behavior on width { NumberAnimation { duration: 200 } }
+                Behavior on width {
+                    NumberAnimation {
+                        duration: 200
+                    }
+                }
             }
         }
     }
 }
-
