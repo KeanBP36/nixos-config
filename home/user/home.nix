@@ -51,7 +51,6 @@
     zoxide
 
     # Communication and collaboration
-    discord
     thunderbird
     zapzap
 

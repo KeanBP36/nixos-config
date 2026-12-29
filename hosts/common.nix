@@ -315,6 +315,7 @@
     neovim
     zinit
     liquidctl
+    discord
 
     # Development
     gcc
